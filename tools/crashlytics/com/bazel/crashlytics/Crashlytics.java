@@ -1,10 +1,9 @@
 package com.bazel.crashlytics;
 
 import java.io.BufferedWriter;
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.io.IOException;
+import java.util.List;
 
 /**
  * A simple executable to echo content into a file.
@@ -19,6 +18,14 @@ public class Crashlytics {
     String propertiesFileContent = args[0];
     String outFile = args[1];
 
+    if (args.length == 3) {
+      List<String> lines = Files.readAllLines(Paths.get(args[2]));
+      if (lines.size() != 1 || !lines.get(0).matches("[0-9a-fA-F]{32}")) {
+        throw new IllegalArgumentException(
+            "Expected a single Crashlytics build ID (32 hexadecimal digits) in " + args[2]);
+      }
+      propertiesFileContent = propertiesFileContent.replace("{build_id}", lines.get(0));
+    }
     try (BufferedWriter w = Files.newBufferedWriter(Paths.get(outFile))) {
       w.write(propertiesFileContent);
     }

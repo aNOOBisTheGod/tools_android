@@ -4,10 +4,11 @@ def crashlytics_android_library(name, package_name, build_id = None, resource_fi
   if build_id_file != None:
     if build_id != None:
       fail("Specify only one of build_id and build_id_file")
-    build_id = "$$(cat $(location %s))" % build_id_file
+    build_id = "{build_id}"
   elif build_id == None:
     fail("A Crashlytics build ID is required")
   build_id_inputs = [build_id_file] if build_id_file != None else []
+  build_id_arg = " $(location %s)" % build_id_file if build_id_file != None else ""
   _CRASHLYTICS_PROP_TEMPLATE = \
   """build_id={build_id}
 package_name={package_name}"""
@@ -22,7 +23,7 @@ package_name={package_name}"""
       srcs = build_id_inputs,
       outs = [crashlytics_properties_file],
       tools = ["@tools_android//tools/crashlytics"],
-      cmd = "$(location @tools_android//tools/crashlytics) \"%s\" $@" % crashlytics_properties_file_content,
+      cmd = "$(location @tools_android//tools/crashlytics) \"%s\" $@%s" % (crashlytics_properties_file_content, build_id_arg),
   )
 
   # Generate the unique identifier for Fabric backend to identify builds.
@@ -40,7 +41,7 @@ package_name={package_name}"""
       srcs = build_id_inputs,
       outs = [crashlytics_res_values_file],
       tools = ["@tools_android//tools/crashlytics"],
-      cmd = "$(location @tools_android//tools/crashlytics) \"%s\" $@" % crashlytics_res_values_file_content,
+      cmd = "$(location @tools_android//tools/crashlytics) \"%s\" $@%s" % (crashlytics_res_values_file_content, build_id_arg),
   )
 
   _CRASHLYTICS_KEEP_CONTENT = \

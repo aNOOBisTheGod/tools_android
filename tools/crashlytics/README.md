@@ -75,7 +75,8 @@ $ bazel run @tools_android//tools/crashlytics:generate_uuid
 
 If the build id is produced by another rule rather than hard-coded in the
 BUILD file, pass it through `build_id_file` instead of `build_id`. The file's
-single line is read at build time and used as the build id:
+single line must contain the build ID as 32 hexadecimal digits (a UUID without
+hyphens). A trailing newline is optional:
 
 ```python
 crashlytics_android_library(
